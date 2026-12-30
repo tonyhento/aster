@@ -1,0 +1,152 @@
+/* =========================================================================
+   HERO GALLERY — composição flutuante inspirada no Order & Chaos
+   Preenche 100% do espaço reservado a ela (flex:1 dentro do shell fixo do
+   app), nunca gera scroll e usa somente as variáveis de tema já existentes
+   (--bg-main / --text-main / --text-muted / --border-color).
+   ========================================================================= */
+
+.hero-gallery {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0; /* permite o flex-item encolher em vez de estourar o shell */
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-main);
+  perspective: 1600px;
+}
+
+/* Vinheta radial atrás do texto, para legibilidade sobre as imagens */
+.hero-gallery::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at center, var(--bg-main) 0%, var(--bg-main) 16%, transparent 52%);
+  pointer-events: none;
+}
+
+/* Palco 3D: mantém os tiles no mesmo espaço de profundidade */
+.hero-gallery__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transform-style: preserve-3d;
+}
+
+/* -------------------------------------------------------------------------
+   Tiles flutuantes
+   top/left = posição-base (definida em JS via style inline, por tile).
+   O transform (translate/rotate/scale) é escrito a cada frame diretamente
+   no DOM pelo loop de animação — não existe @keyframes aqui.
+   ------------------------------------------------------------------------- */
+.hero-gallery__tile {
+  position: absolute;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  overflow: hidden;
+  will-change: transform, filter, opacity;
+  transform: translate3d(-50%, -50%, 0); /* ponto de ancoragem no centro do tile */
+}
+
+/* Tamanho por camada de profundidade — em vw, então encolhe fluidamente do
+   desktop ao tablet sem precisar de um breakpoint dedicado. */
+.hero-gallery__tile[data-size="sm"] { width: clamp(100px, 12vw, 170px); }
+.hero-gallery__tile[data-size="md"] { width: clamp(120px, 15vw, 200px); }
+.hero-gallery__tile[data-size="lg"] { width: clamp(140px, 18vw, 240px); }
+
+.hero-gallery__tile-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Conteúdo central: eyebrow + título + subtítulo + CTAs */
+.hero-gallery__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 560px;
+  padding: 0 24px;
+}
+
+.hero-gallery__eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 22px;
+}
+
+.hero-gallery__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 2.6rem;
+  line-height: 1.25;
+  color: var(--text-main);
+  margin: 0 0 18px 0;
+  letter-spacing: -0.01em;
+}
+
+.hero-gallery__subtitle {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin: 0 0 34px 0;
+  max-width: 420px;
+}
+
+.hero-gallery__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero-gallery__btn {
+  display: inline-block;
+  padding: 12px 26px;
+  border-radius: 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-gallery__btn--solid {
+  background-color: var(--text-main);
+  color: var(--bg-main);
+}
+.hero-gallery__btn--solid:hover { opacity: 0.85; }
+
+.hero-gallery__btn--outline {
+  background: none;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+.hero-gallery__btn--outline:hover { background-color: var(--dropdown-hover); }
+
+/* -------------------------------------------------------------------------
+   Responsividade — os tiles encolhem fluidamente (clamp/vw) até tablet;
+   no mobile, os 2 tiles mais distantes somem para não poluir a tela.
+   ------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .hero-gallery__tile[data-depth-rank="far"] {
+    display: none;
+  }
+  .hero-gallery__title { font-size: 1.9rem; }
+  .hero-gallery__actions { flex-direction: column; width: 100%; }
+  .hero-gallery__btn { width: 100%; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-gallery__tile { transition: none; }
+}
